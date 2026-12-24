@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Undangan Pernikahan Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #121212;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 25px rgba(0,0,0,0.6);
+        }
+
+        body.locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* === BAGIAN SAMPUL (HALAMAN 1) === */
+        .cover-section {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 100dvh;
+            z-index: 100;
+            overflow: hidden;
+            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+            background-color: #000;
+        }
+
+        .cover-section.opened {
+            transform: translate(-50%, -100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .cover-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* Nama tamu tepat di kotak cokelat bawah */
+        .guest-name {
+            position: absolute;
+            top: 90.8%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 66%;
+            max-width: 280px;
+            height: 36px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff6ea;
+            line-height: 1.15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+            z-index: 102;
+        }
+
+        /* Tombol di bawah kotak cokelat agar tetap aman di layar HP */
+        .btn-open {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #8c6d46;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 7px 18px;
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 103;
+            white-space: nowrap;
+        }
+
+        .btn-open:hover {
+            background-color: #705535;
+            transform: translate(-50%, -1px);
+        }
+
+        /* === BAGIAN ISI UNDANGAN (HALAMAN 2, 3, 4) === */
+        .content-section {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: #f9f7f4;
+        }
+
+        .page-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* === TOMBOL MUSIK MELAYANG === */
+        .music-control {
+            position: fixed;
+            bottom: 24px;
+            right: calc(50% - 240px + 18px);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: rgba(140, 109, 70, 0.92);
+            color: white;
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 90;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .music-control.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .music-control.playing {
+            animation: spin 5s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .music-control {
+                right: 18px;
+                bottom: 20px;
+            }
+
+            .guest-name {
+                top: 90.2%;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="locked">
+
+    <div class="app-container">
+        <audio id="bgMusic" loop preload="auto">
+            <source src="musik.mp3.mp3" type="audio/mpeg">
+        </audio>
+
+        <!-- SAMPUL UNDANGAN (HALAMAN 1) -->
+        <div class="cover-section" id="coverSection">
+            <img src="halaman-1.jpg.jpg" alt="Sampul Undangan" class="cover-bg">
+
+            <div class="guest-name" id="guestName">Tamu Undangan</div>
+            <button class="btn-open" onclick="openInvitation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                Buka Undangan
+            </button>
+        </div>
+
+        <!-- ISI UNDANGAN (HALAMAN 2, 3, 4) -->
+        <div class="content-section">
+            <img src="halaman-2.jpg.jpg" alt="Halaman 2" class="page-image">
+            <img src="halaman-3.jpg.jpg" alt="Halaman 3" class="page-image">
+            <img src="halaman-4.jpg.jpg" alt="Halaman 4" class="page-image">
+        </div>
+
+        <!-- TOMBOL KONTROL MUSIK -->
+        <button class="music-control" id="musicBtn" onclick="toggleMusic()" aria-label="Putar atau Jeda Musik">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const guestParam = urlParams.get('to') || urlParams.get('kepada');
+
+            if (guestParam) {
+                const formattedName = decodeURIComponent(guestParam.replace(/\+/g, ' '));
+                document.getElementById('guestName').textContent = formattedName;
+            }
+        });
+
+        const audio = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let isPlaying = false;
+
+        function openInvitation() {
+            document.body.classList.remove('locked');
+            document.getElementById('coverSection').classList.add('opened');
+            musicBtn.classList.add('visible');
+
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.add('playing');
+            }).catch(err => {
+                console.log("Audio menunggu interaksi pengguna:", err);
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.classList.remove('playing');
+                isPlaying = false;
+            } else {
+                audio.play();
+                musicBtn.classList.add('playing');
+                isPlaying = true;
+            }
+        }
+    </script>
+</body>
+</html>
